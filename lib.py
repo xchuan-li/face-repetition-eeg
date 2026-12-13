@@ -24,13 +24,19 @@ def read_events_tsv(sub, run):
 def check_stim_delay(raw, ev):
     """Compare events.tsv onsets with STI101 triggers of the same run [23].
 
-    Returns (offset in samples at the raw sampling rate, shift in s to add).
+    Returns (offset in samples at the raw sampling rate, shift in s to add,
+    number of trigger glitches removed).
     If events.tsv equals STI101, the 34 ms delay is still missing and must be
     added; if events.tsv is 34 ms later, it is already corrected.
+    A glitch is a trigger value that is replaced by the next value within
+    2 samples (e.g. 0 -> 18 -> 19 when the code 19 is written; sub-02 run-04).
+    events.tsv contains only the final value, so glitches are dropped here.
     """
     sfreq = raw.info["sfreq"]
     trig = mne.find_events(raw, stim_channel="STI101", mask=255,
                            shortest_event=1, verbose=False)
+    glitch = np.r_[np.diff(trig[:, 0]) <= 2, False]
+    trig = trig[~glitch]
     trig = trig[np.isin(trig[:, 2], list(C.CONDITIONS.values()))]
     if len(trig) != len(ev) or not np.array_equal(trig[:, 2], ev["value"].to_numpy()):
         raise RuntimeError(
@@ -44,7 +50,7 @@ def check_stim_delay(raw, ev):
         shift = C.STIM_DELAY     # not corrected yet
     else:
         raise RuntimeError(f"Unexpected STI101/events.tsv offsets: {np.unique(diff)}")
-    return diff, shift
+    return diff, shift, int(glitch.sum())
 
 
 def label_repeats(ev):

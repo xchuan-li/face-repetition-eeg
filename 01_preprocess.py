@@ -46,12 +46,13 @@ def load_run(sub, run, log):
     assert all(ch in raw.ch_names for ch in C.EOG_CHANNELS)
 
     ev = lib.read_events_tsv(sub, run)
-    diff, shift = lib.check_stim_delay(raw, ev)
+    diff, shift, n_glitch = lib.check_stim_delay(raw, ev)
     ev["onset"] = ev["onset"] + shift
     log["runs"][run] = {
         "n_events": len(ev),
         "tsv_minus_sti101_samples": sorted(set(int(d) for d in diff)),
         "shift_added_s": shift,
+        "sti101_glitches_removed": n_glitch,
         "sfreq_raw": raw.info["sfreq"],
     }
 
