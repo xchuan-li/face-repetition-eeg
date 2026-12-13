@@ -1,0 +1,11 @@
+name: mne
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - mne=1.13
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - scikit-learn

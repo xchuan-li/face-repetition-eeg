@@ -1,0 +1,19 @@
+# Data never goes into the repository (ds000117 is downloaded with 00_download.py)
+*.fif
+*.fif.gz
+*.npz
+*.h5
+derivatives/
+data/
+preprocessed/
+
+# Course materials (slides, Canvas pages) stay outside the repository
+*.pdf
+*.pptx
+
+# Python and OS
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+*.icloud
